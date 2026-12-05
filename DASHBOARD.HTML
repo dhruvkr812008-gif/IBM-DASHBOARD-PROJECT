@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Starbucks Turnaround Dashboard</title>
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--text:#1b1b1b;--muted:#6b6b6b;--line:#e1e5e3;--green:#00704a;--dark:#1e3932;--gold:#b88a2e;--track:#edf0ee;--blue:#2f6fed;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1513;--card:#18211e;--text:#f0f3f2;--muted:#9aa5a1;--line:#27332f;--track:#223029;--green:#2fb386;--dark:#6fbf9f;--gold:#e0b45a;--blue:#6b9bff}}
+:root[data-theme="dark"]{--bg:#0f1513;--card:#18211e;--text:#f0f3f2;--muted:#9aa5a1;--line:#27332f;--track:#223029;--green:#2fb386;--dark:#6fbf9f;--gold:#e0b45a;--blue:#6b9bff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 48px}
+header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+h1{font-size:1.6rem;margin:0 0 4px}h1 span{color:var(--green)}
+.src{color:var(--muted);font-size:.85rem;margin:0}
+h2{font-size:1.05rem;margin:0 0 2px}
+.sub{color:var(--muted);font-size:.8rem;margin:0 0 14px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+button,select{font:inherit;font-size:.85rem;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer}
+button.on{background:var(--green);border-color:var(--green);color:#fff}
+select{border-radius:8px}
+label{font-size:.8rem;color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.kpi b{display:block;font-size:1.5rem;color:var(--green)}
+.kpi small{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.card.full{grid-column:1/-1}
+.row{display:grid;grid-template-columns:96px 1fr 70px;gap:10px;align-items:center;margin:7px 0;font-size:.85rem}
+.track{background:var(--track);border-radius:6px;height:18px;overflow:hidden}
+.fill{height:100%;border-radius:6px;background:var(--green);transition:width .4s}
+.fill.d{background:var(--dark)}.fill.g{background:var(--gold)}.fill.b{background:var(--blue)}
+.val{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem;min-width:520px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:600}
+ul{margin:0;padding-left:20px}li{margin:6px 0}
+.note{color:var(--muted);font-size:.8rem}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1><span>Starbucks</span> Turnaround Dashboard</h1>
+    <p class="src">Source: Starbucks earnings releases &amp; 10-Q/10-K filings · Fiscal years FY2022–FY2026 (FY ends late September) · USD</p>
+  </div>
+  <button id="theme">Toggle theme</button>
+</header>
+
+<div class="controls">
+  <div class="chips" id="chips"></div>
+  <label>Measure <select id="measure"></select></label>
+</div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="grid">
+  <section class="card" data-g="rev"><h2 id="t1">Measure by year</h2><p class="sub" id="s1"></p><div id="c1"></div></section>
+  <section class="card" data-g="rev"><h2>Revenue growth, year over year</h2><p class="sub">Change in annual net revenues (%)</p><div id="c2"></div></section>
+  <section class="card" data-g="profit"><h2>GAAP operating margin</h2><p class="sub">Operating income as a share of revenue (%)</p><div id="c3"></div></section>
+  <section class="card" data-g="profit"><h2>GAAP vs non-GAAP margin</h2><p class="sub">Non-GAAP excludes items such as restructuring costs (%)</p><div id="c4"></div></section>
+  <section class="card" data-g="profit"><h2>Q4 operating margin by segment</h2><p class="sub">Fourth quarter of FY2025 vs FY2026 (%)</p><div id="c7"></div></section>
+  <section class="card" data-g="rev"><h2>Comparable sales growth</h2><p class="sub">Global comparable sales, selected quarters (%)</p><div id="c8"></div></section>
+  <section class="card" data-g="stores"><h2>Global store count</h2><p class="sub">Year-end company-operated and licensed stores</p><div id="c5"></div></section>
+  <section class="card" data-g="stores"><h2>Licensed share of stores</h2><p class="sub">Rises as China retail moves to a licensed joint venture (%)</p><div id="c6"></div></section>
+
+  <section class="card full"><h2>Financial profile</h2><p class="sub">All fiscal years for the selected group, newest first</p>
+    <div class="scroll"><table id="tbl"></table></div>
+    <p class="note" style="margin-top:10px">Operating income is derived as reported GAAP margin × revenue, so it is approximate. The FY2024 store count is from memory and the FY2026 count is “coffeehouses” as Starbucks now reports it.</p>
+  </section>
+
+  <section class="card"><h2>Key insights</h2><ul id="ins"></ul></section>
+  <section class="card"><h2>Limitations and next steps</h2><ul>
+    <li>FY2025 GAAP results include large restructuring costs, which depress the margin; non-GAAP margin gives a cleaner trend.</li>
+    <li>The China retail business moved to a licensed joint venture in FY2026, so revenue and store mix are not like-for-like with earlier years.</li>
+    <li>FY2021 and earlier are left out because margins were not verified on a consistent basis.</li>
+    <li>Add segment revenue, loyalty membership and fiscal 2027 guidance for a fuller view.</li></ul></section>
+</div>
+</div>
+
+<script>
+const Y=["FY22","FY23","FY24","FY25","FY26"];
+const D={rev:[32.250,35.976,36.176,37.184,37.911],margin:[14.3,16.3,15.0,7.9,9.7],stores:[35711,38038,40199,40990,41607]};
+D.oi=D.rev.map((r,i)=>r*D.margin[i]/100);
+const growth=[10.98,11.55,0.56,2.79,(37.9106/37.1844-1)*100];
+const M={rev:{n:"Revenue",u:"US$ billions",d:2,k:"rev",c:""},oi:{n:"Operating income (derived)",u:"US$ billions",d:2,k:"oi",c:"d"},stores:{n:"Store count",u:"stores at year end",d:0,k:"stores",c:"g"}};
+const G=[["all","All"],["rev","Revenue"],["profit","Profit"],["stores","Stores"]];
+let grp="all",meas="rev";
+const $=id=>document.getElementById(id);
+const f=(v,d=1)=>v.toFixed(d);
+function bars(el,labels,vals,fmt,cls,max){
+  max=max||Math.max(...vals);
+  el.innerHTML=labels.map((l,i)=>`<div class="row"><span>${l}</span><div class="track"><div class="fill ${cls||""}" style="width:${Math.max(2,vals[i]/max*100)}%"></div></div><span class="val">${fmt(vals[i])}</span></div>`).join("");
+}
+function render(){
+  const m=M[meas],v=D[m.k];
+  $("t1").textContent=m.n+" by year";$("s1").textContent=m.u;
+  bars($("c1"),Y,v,x=>f(x,m.d).replace(/\B(?=(\d{3})+(?!\d))/g,","),m.c);
+  bars($("c2"),Y,growth,x=>f(x)+"%","");
+  bars($("c3"),Y,D.margin,x=>f(x)+"%","d",20);
+  bars($("c4"),["FY25 GAAP","FY25 non-GAAP","FY26 GAAP","FY26 non-GAAP"],[7.9,9.9,9.7,11.9],x=>f(x)+"%","b",14);
+  bars($("c5"),Y,D.stores,x=>x.toLocaleString("en-US"),"g");
+  bars($("c6"),["Q1 FY26","Q2 FY26","Q3 FY26","Q4 FY26"],[48,48,67,68],x=>x+"%","d",100);
+  bars($("c7"),["N. America FY25","N. America FY26","Intl FY25","Intl FY26","Channel FY25","Channel FY26"],[4.5,12.3,10.8,19.7,48.9,53.5],x=>f(x)+"%","","60");
+  bars($("c8"),["Q4 FY25","Q1 FY26","Q2 FY26","Q4 FY26"],[1,4,6.2,7.2],x=>"+"+f(x)+"%","g",8);
+  document.querySelectorAll("[data-g]").forEach(s=>s.classList.toggle("hide",grp!=="all"&&s.dataset.g!==grp));
+  const cols={all:["Revenue","Growth","GAAP margin","Op. income","Stores"],rev:["Revenue","Growth"],profit:["GAAP margin","Op. income"],stores:["Stores"]}[grp];
+  const cell={"Revenue":i=>"$"+f(D.rev[i],2)+"B","Growth":i=>f(growth[i])+"%","GAAP margin":i=>f(D.margin[i])+"%","Op. income":i=>"$"+f(D.oi[i],2)+"B","Stores":i=>D.stores[i].toLocaleString("en-US")};
+  let h="<tr><th>Year</th>"+cols.map(c=>`<th>${c}</th>`).join("")+"</tr>";
+  for(let i=Y.length-1;i>=0;i--)h+=`<tr><td>${Y[i]}</td>${cols.map(c=>`<td>${cell[c](i)}</td>`).join("")}</tr>`;
+  $("tbl").innerHTML=h;
+}
+function kpis(){
+  $("kpis").innerHTML=[["$37.9B","FY2026 revenue"],["9.7%","FY2026 GAAP operating margin"],["+7.2%","Q4 FY26 global comparable sales"],["$2.72","FY2026 non-GAAP EPS, up 27%"],["41,607","coffeehouses at FY-end"]].map(k=>`<div class="kpi"><b>${k[0]}</b><small>${k[1]}</small></div>`).join("");
+  $("ins").innerHTML=[
+    "Revenue reached $37.9B in FY2026, but growth has slowed to about 2% a year from 11% in FY2022 and FY2023.",
+    "GAAP operating margin fell from 15.0% in FY2024 to 7.9% in FY2025 on restructuring and labor investment, then recovered to 9.7% in FY2026.",
+    "Momentum is building: comparable sales went from +1% in Q4 FY25 to +7.2% in Q4 FY26, and Q4 non-GAAP margin hit 14.0%.",
+    "North America Q4 margin rose from 4.5% to 12.3% as the “Back to Starbucks” plan took hold.",
+    "The licensed share of stores jumped to 68% after the China retail transaction, shifting Starbucks toward a lighter-asset model."
+  ].map(t=>`<li>${t}</li>`).join("");
+}
+$("chips").innerHTML=G.map(g=>`<button data-k="${g[0]}" class="${g[0]==="all"?"on":""}">${g[1]}</button>`).join("");
+$("chips").onclick=e=>{const k=e.target.dataset.k;if(!k)return;grp=k;[...$("chips").children].forEach(b=>b.classList.toggle("on",b.dataset.k===k));render()};
+$("measure").innerHTML=Object.keys(M).map(k=>`<option value="${k}">${M[k].n}</option>`).join("");
+$("measure").onchange=e=>{meas=e.target.value;render()};
+$("theme").onclick=()=>{const r=document.documentElement;const dark=r.dataset.theme?r.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.dataset.theme=dark?"light":"dark"};
+kpis();render();
+</script>
+</body>
+</html>
